@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>David – Client Communication SOP | Neo Living Australia</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f5f6f8;
+      color: #1a1a2e;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── Print ── */
+    @media print {
+      body { background: #fff; font-size: 13px; }
+      .page-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section { break-inside: avoid; }
+      .template-card { break-inside: avoid; }
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: #fff;
+      padding: 48px 40px 40px;
+      margin-bottom: 40px;
+    }
+    .page-header .brand {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #e2c97e;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .page-header .subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .meta-item { font-size: 12px; color: rgba(255,255,255,0.55); }
+    .meta-item strong { display: block; color: rgba(255,255,255,0.85); font-size: 13px; }
+
+    /* ── Section Wrapper ── */
+    .section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #e2c97e;
+      margin-bottom: 6px;
+    }
+    .section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #f0f0f4;
+    }
+
+    /* ── Overview ── */
+    .overview-text {
+      font-size: 15px;
+      color: #444;
+      line-height: 1.8;
+    }
+    .highlight-box {
+      background: #f0f7ff;
+      border-left: 4px solid #0f3460;
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+      font-size: 14px;
+      color: #1a1a2e;
+    }
+
+    /* ── Trigger checklist ── */
+    .checklist {
+      list-style: none;
+      margin-top: 16px;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f4f4f8;
+      font-size: 14px;
+      color: #333;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .check-icon {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      background: #1a1a2e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2c97e;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ── Week timeline ── */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .week-card {
+      border: 1.5px solid #e8e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .week-card .week-header {
+      background: #1a1a2e;
+      color: #e2c97e;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 16px;
+    }
+    .week-card .week-body {
+      padding: 14px 16px;
+    }
+    .week-card .week-body h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .week-card .week-body ul {
+      list-style: none;
+      padding: 0;
+    }
+    .week-card .week-body ul li {
+      font-size: 12.5px;
+      color: #555;
+      padding: 3px 0;
+      padding-left: 14px;
+      position: relative;
+    }
+    .week-card .week-body ul li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: #e2c97e;
+      font-weight: 700;
+    }
+
+    /* ── Email Templates ── */
+    .template-card {
+      border: 1.5px solid #e8e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .template-card:last-child { margin-bottom: 0; }
+    .template-header {
+      background: #f8f8fc;
+      border-bottom: 1.5px solid #e8e8f0;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .template-num {
+      background: #1a1a2e;
+      color: #e2c97e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .template-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+    .template-timing {
+      margin-left: auto;
+      font-size: 11px;
+      color: #888;
+      white-space: nowrap;
+      font-style: italic;
+    }
+    .template-body { padding: 20px; }
+    .email-field {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .email-field .label {
+      font-weight: 700;
+      color: #1a1a2e;
+      min-width: 60px;
+    }
+    .email-field .value {
+      color: #333;
+      font-family: 'Courier New', monospace;
+      font-size: 12.5px;
+      background: #f5f5f9;
+      padding: 2px 8px;
+      border-radius: 4px;
+      flex: 1;
+    }
+    .email-body-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #aaa;
+      margin: 16px 0 10px;
+    }
+    .email-body-text {
+      background: #fafafa;
+      border: 1px solid #e8e8f0;
+      border-radius: 8px;
+      padding: 18px 20px;
+      font-size: 13.5px;
+      color: #333;
+      line-height: 1.85;
+      white-space: pre-wrap;
+    }
+    .placeholder {
+      color: #0f3460;
+      font-weight: 600;
+      background: #e8f0fb;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    /* ── Photo requirements ── */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .photo-item {
+      border: 1.5px dashed #c8c8d8;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .photo-item .photo-icon { font-size: 26px; margin-bottom: 8px; }
+    .photo-item .photo-week {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #e2c97e;
+      background: #1a1a2e;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .photo-item p {
+      font-size: 12.5px;
+      color: #555;
+    }
+
+    /* ── Handover ── */
+    .handover-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    @media (max-width: 600px) {
+      .handover-grid { grid-template-columns: 1fr; }
+    }
+    .handover-item {
+      background: #f8f8fc;
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .handover-item .hi-icon { font-size: 18px; margin-top: 2px; }
+    .handover-item .hi-text h4 { font-size: 13px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px; }
+    .handover-item .hi-text p { font-size: 12px; color: #666; }
+
+    /* ── Rules ── */
+    .rules-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .rules-list { grid-template-columns: 1fr; }
+    }
+    .rule-item {
+      background: #f8f8fc;
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .rule-item.danger {
+      background: #fff5f5;
+      border: 1px solid #ffd0d0;
+    }
+    .rule-item.warning {
+      background: #fffbf0;
+      border: 1px solid #ffe5a0;
+    }
+    .rule-item.success {
+      background: #f0fbf5;
+      border: 1px solid #b8e8cc;
+    }
+    .rule-item .rule-icon { font-size: 20px; margin-top: 1px; }
+    .rule-item .rule-text h4 { font-size: 13px; font-weight: 700; color: #1a1a2e; margin-bottom: 3px; }
+    .rule-item .rule-text p { font-size: 12.5px; color: #555; line-height: 1.5; }
+
+    /* ── Footer ── */
+    .doc-footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: #aaa;
+      font-size: 12px;
+    }
+    .doc-footer strong { color: #666; }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="container">
+    <div class="brand">Neo Living Australia — Internal SOP</div>
+    <h1>David's Client Communication SOP<br>Manufacturing Phase</h1>
+    <div class="subtitle">Standard Operating Procedure for factory-stage client updates</div>
+    <div class="meta-row">
+      <div class="meta-item"><strong>Role Owner</strong>David (China Engineer, Qingdao)</div>
+      <div class="meta-item"><strong>Email From</strong>david@neoliving.au</div>
+      <div class="meta-item"><strong>Phase Covered</strong>Manufacturing (4 Weeks)</div>
+      <div class="meta-item"><strong>Handover To</strong>Ethan (Operations, AU)</div>
+      <div class="meta-item"><strong>Version</strong>1.0 — March 2026</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1: OVERVIEW -->
+  <div class="section">
+    <div class="section-label">Section 1</div>
+    <h2>Overview</h2>
+    <p class="overview-text">
+      David is Neo Living's China-based engineer based in Qingdao. His client communication responsibilities cover the <strong>manufacturing phase only</strong> — from the point Dunn hands over the project through to when the build ships from the factory.
+    </p>
+    <div class="highlight-box">
+      📦 Once the home is shipped, <strong>Ethan (Operations Manager, Australia)</strong> takes over all client communication. David's job ends at shipment confirmation.
+    </div>
+    <p class="overview-text">
+      David's goal during this phase is to keep clients <strong>informed, reassured, and engaged</strong> throughout the 4-week manufacturing process. Weekly updates with photos build trust and reduce inbound queries to the Neo Living team.
+    </p>
+  </div>
+
+  <!-- SECTION 2: TRIGGER -->
+  <div class="section">
+    <div class="section-label">Section 2</div>
+    <h2>Trigger — When Does David Start?</h2>
+    <p style="color:#555; font-size:14px;">David begins client communication only after <strong>all four</strong> of the following conditions are met:</p>
+    <ul class="checklist">
+      <li>
+        <span class="check-icon">1</span>
+        <span><strong>Drawings Approved</strong> — Dunn has confirmed the engineering drawings are fully approved by the client.</span>
+      </li>
+      <li>
+        <span class="check-icon">2</span>
+        <span><strong>Order Converted</strong> — The order has been formally converted and manufacturing has commenced at the factory.</span>
+      </li>
+      <li>
+        <span class="check-icon">3</span>
+        <span><strong>Portal Onboarding Done</strong> — Ethan has completed portal onboarding with the client (client has access to the Neo Living client portal).</span>
+      </li>
+      <li>
+        <span class="check-icon">4</span>
+        <span><strong>Handover Email Received from Dunn</strong> — Dunn sends David a handover email containing: client name, client email address, project details, product type, and expected completion date.</span>
+      </li>
+    </ul>
+    <div class="highlight-box" style="margin-top:20px; background:#fff8e1; border-left-color:#e2c97e;">
+      ⚠️ <strong>Do not reach out to any client until all four triggers are confirmed.</strong> If you haven't received the handover email from Dunn, follow up with him directly before proceeding.
+    </div>
+  </div>
+
+  <!-- SECTION 3: BUILD STAGES -->
+  <div class="section">
+    <div class="section-label">Section 3</div>
+    <h2>Manufacturing Build Stages (4 Weeks)</h2>
+    <p style="color:#555; font-size:14px; margin-bottom:20px;">Each week corresponds to a distinct construction phase. Use this as your reference when writing updates.</p>
+    <div class="timeline">
+      <div class="week-card">
+        <div class="week-header">Week 1</div>
+        <div class="week-body">
+          <h4>Material Procurement &amp; Preparation</h4>
+          <ul>
+            <li>Steel ordered &amp; received</li>
+            <li>Cladding &amp; panels sourced</li>
+            <li>Electrical &amp; fit-out materials prepared</li>
+            <li>Factory floor prepared</li>
+          </ul>
+        </div>
+      </div>
+      <div class="week-card">
+        <div class="week-header">Week 2</div>
+        <div class="week-body">
+          <h4>Steel Frame Welding &amp; Structural Work</h4>
+          <ul>
+            <li>Steel frame welded</li>
+            <li>Structural connections completed</li>
+            <li>Frame standing &amp; inspected</li>
+            <li>Structural QC check</li>
+          </ul>
+        </div>
+      </div>
+      <div class="week-card">
+        <div class="week-header">Week 3</div>
+        <div class="week-body">
+          <h4>Painting, Cladding &amp; Exterior Finishing</h4>
+          <ul>
+            <li>Exterior painting applied</li>
+            <li>Cladding panels fitted</li>
+            <li>Windows &amp; doors installed</li>
+            <li>Exterior QC check</li>
+          </ul>
+        </div>
+      </div>
+      <div class="week-card">
+        <div class="week-header">Week 4</div>
+        <div class="week-body">
+          <h4>Interior Fitout, Electrical Pre-wire, Final QC &amp; Packing</h4>
+          <ul>
+            <li>Interior fitout complete</li>
+            <li>Electrical pre-wiring done</li>
+            <li>Final quality inspection</li>
+            <li>Packed &amp; ready to ship</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: EMAIL TEMPLATES -->
+  <div class="section">
+    <div class="section-label">Section 4</div>
+    <h2>Email Templates</h2>
+    <p style="color:#555; font-size:14px; margin-bottom:24px;">Use these templates for all client updates. Replace <span class="placeholder">[bracketed fields]</span> with the correct details. Keep the tone professional and warm. Always send from <strong>david@neoliving.au</strong>.</p>
+
+    <!-- Template 1 -->
+    <div class="template-card">
+      <div class="template-header">
+        <span class="template-num">Template 1</span>
+        <h3>Introduction Email</h3>
+        <span class="template-timing">Send within 24hrs of Dunn's handover</span>
+      </div>
+      <div class="template-body">
+        <div class="email-field">
+          <span class="label">From:</span>
+          <span class="value">david@neoliving.au</span>
+        </div>
+        <div class="email-field">
+          <span class="label">To:</span>
+          <span class="value"><span class="placeholder">[Client Email]</span></span>
+        </div>
+        <div class="email-field">
+          <span class="label">Subject:</span>
+          <span class="value">Your Neo Living Home — Manufacturing Update #1</span>
+        </div>
+        <div class="email-body-label">Email Body</div>
+        <div class="email-body-text">Dear <span class="placeholder">[Client First Name]</span>,
+
+My name is David, and I am the Neo Living engineer based at our Qingdao facility in China. I will be your primary point of contact throughout the manufacturing of your new home.
+
+I'm pleased to confirm that manufacturing has now commenced on your order:
+
+  • Product: <span class="placeholder">[Product Type / Model]</span>
+  • Expected Completion: <span class="placeholder">[Expected Completion Date]</span>
+
+Over the next four weeks, I will send you a weekly progress update including photos directly from the factory floor. These updates will walk you through each stage of the build — from materials and steel frame through to final finishing and packing.
+
+Your home is in good hands, and I look forward to keeping you updated throughout this exciting process.
+
+Please feel free to reply to this email if you have any questions.
+
+Kind regards,
+
+David
+Neo Living Australia — China Engineering Team
+david@neoliving.au</div>
+      </div>
+    </div>
+
+    <!-- Template 2 -->
+    <div class="template-card">
+      <div class="template-header">
+        <span class="template-num">Template 2</span>
+        <h3>Week 1 Update: Materials &amp; Preparation</h3>
+        <span class="template-timing">Send end of Week 1</span>
+      </div>
+      <div class="template-body">
+        <div class="email-field">
+          <span class="label">From:</span>
+          <span class="value">david@neoliving.au</span>
+        </div>
+        <div class="email-field">
+          <span class="label">To:</span>
+          <span class="value"><span class="placeholder">[Client Email]</span></span>
+        </div>
+        <div class="email-field">
+          <span class="label">Subject:</span>
+          <span class="value">Your Neo Living Home — Manufacturing Update #2 | Materials Procurement</span>
+        </div>
+        <div class="email-body-label">Email Body</div>
+        <div class="email-body-text">Dear <span class="placeholder">[Client First Name]</span>,
+
+Here is your Week 1 manufacturing update for your Neo Living home.
+
+This week, our team has completed the materials procurement and preparation phase:
+
+  ✔  All structural steel has been received and verified
+  ✔  Cladding panels and exterior materials have been sourced and checked
+  ✔  Electrical and interior fit-out materials have been prepared
+  ✔  Factory floor space is set up and ready for the build
+
+Please find attached 2–3 photos from the factory showing the materials laid out and prepared for construction.
+
+Everything is on track. Next week, our team will begin steel frame welding and structural work. I'll send through another update with photos at the end of Week 2.
+
+Kind regards,
+
+David
+Neo Living Australia — China Engineering Team
+david@neoliving.au</div>
+      </div>
+    </div>
+
+    <!-- Template 3 -->
+    <div class="template-card">
+      <div class="template-header">
+        <span class="template-num">Template 3</span>
+        <h3>Week 2 Update: Steel Frame &amp; Structure</h3>
+        <span class="template-timing">Send end of Week 2</span>
+      </div>
+      <div class="template-body">
+        <div class="email-field">
+          <span class="label">From:</span>
+          <span class="value">david@neoliving.au</span>
+        </div>
+        <div class="email-field">
+          <span class="label">To:</span>
+          <span class="value"><span class="placeholder">[Client Email]</span></span>
+        </div>
+        <div class="email-field">
+          <span class="label">Subject:</span>
+          <span class="value">Your Neo Living Home — Manufacturing Update #3 | Steel Frame Complete</span>
+        </div>
+        <div class="email-body-label">Email Body</div>
+        <div class="email-body-text">Dear <span class="placeholder">[Client First Name]</span>,
+
+Here is your Week 2 manufacturing update — and it's a big one!
+
+This week, your home's steel frame has been fully welded and is now standing:
+
+  ✔  Steel frame welding complete
+  ✔  All structural connections made and inspected
+  ✔  Frame is upright and structurally verified
+  ✔  Build is on track and proceeding to schedule
+
+Please find attached photos from the factory showing the completed steel frame. It's always an exciting moment — your home is really starting to take shape!
+
+Next week, our team moves into painting, cladding, and exterior finishing. I'll be in touch again at the end of Week 3.
+
+Kind regards,
+
+David
+Neo Living Australia — China Engineering Team
+david@neoliving.au</div>
+      </div>
+    </div>
+
+    <!-- Template 4 -->
+    <div class="template-card">
+      <div class="template-header">
+        <span class="template-num">Template 4</span>
+        <h3>Week 3 Update: Exterior Finishing</h3>
+        <span class="template-timing">Send end of Week 3</span>
+      </div>
+      <div class="template-body">
+        <div class="email-field">
+          <span class="label">From:</span>
+          <span class="value">david@neoliving.au</span>
+        </div>
+        <div class="email-field">
+          <span class="label">To:</span>
+          <span class="value"><span class="placeholder">[Client Email]</span></span>
+        </div>
+        <div class="email-field">
+          <span class="label">Subject:</span>
+          <span class="value">Your Neo Living Home — Manufacturing Update #4 | Exterior Finishing</span>
+        </div>
+        <div class="email-body-label">Email Body</div>
+        <div class="email-body-text">Dear <span class="placeholder">[Client First Name]</span>,
+
+Here is your Week 3 manufacturing update — your home is really looking impressive now!
+
+This week, all exterior finishing work has been completed:
+
+  ✔  Exterior painting applied and finished
+  ✔  Cladding panels fitted and secured
+  ✔  Exterior panels installed — home is taking its final shape
+  ✔  Exterior quality check completed
+
+Please find attached photos from the factory showing the exterior of your completed home. The transformation from a steel frame to a finished exterior is always a highlight of the build process.
+
+We are now entering the final week — interior fitout, electrical pre-wiring, final quality inspection, and packing for shipment. I will send through your final manufacturing update at the end of next week.
+
+Kind regards,
+
+David
+Neo Living Australia — China Engineering Team
+david@neoliving.au</div>
+      </div>
+    </div>
+
+    <!-- Template 5 -->
+    <div class="template-card">
+      <div class="template-header">
+        <span class="template-num">Template 5</span>
+        <h3>Week 4 / Completion: Ready to Ship</h3>
+        <span class="template-timing">Send upon completion — CC ethan@neoliving.au</span>
+      </div>
+      <div class="template-body">
+        <div class="email-field">
+          <span class="label">From:</span>
+          <span class="value">david@neoliving.au</span>
+        </div>
+        <div class="email-field">
+          <span class="label">To:</span>
+          <span class="value"><span class="placeholder">[Client Email]</span></span>
+        </div>
+        <div class="email-field">
+          <span class="label">CC:</span>
+          <span class="value">ethan@neoliving.au</span>
+        </div>
+        <div class="email-field">
+          <span class="label">Subject:</span>
+          <span class="value">Your Neo Living Home — Manufacturing Complete | Preparing for Shipment</span>
+        </div>
+        <div class="email-body-label">Email Body</div>
+        <div class="email-body-text">Dear <span class="placeholder">[Client First Name]</span>,
+
+I am thrilled to share that manufacturing of your Neo Living home is now <strong>complete</strong>!
+
+Here is a summary of what was completed this final week:
+
+  ✔  Interior fitout fully complete
+  ✔  Electrical pre-wiring installed
+  ✔  Final quality inspection passed — all checks cleared
+  ✔  Home has been carefully packed and is ready for shipment
+
+Please find attached photos from the factory showing your completed home, fully packed and ready to begin its journey to Australia.
+
+From here, our logistics team will coordinate the shipping arrangements. Your estimated departure and arrival dates will be updated in your Neo Living client portal shortly by our team.
+
+Ethan from our Australian operations team will be in touch with you soon regarding the next steps for delivery and installation.
+
+It has been a pleasure keeping you updated throughout this build. On behalf of the entire Neo Living team, thank you for your trust in us — we look forward to seeing your home installed and complete!
+
+Kind regards,
+
+David
+Neo Living Australia — China Engineering Team
+david@neoliving.au</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SECTION 5: PHOTO REQUIREMENTS -->
+  <div class="section">
+    <div class="section-label">Section 5</div>
+    <h2>Photo Requirements</h2>
+    <p style="color:#555; font-size:14px; margin-bottom:20px;">David must attach <strong>2–3 photos</strong> to each weekly update email. Photos should clearly show the relevant stage of progress. Use a phone or camera — quality matters, but they don't need to be professional shots.</p>
+    <div class="photo-grid">
+      <div class="photo-item">
+        <div class="photo-icon">🏗️</div>
+        <div class="photo-week">Week 1</div>
+        <p>Steel and raw materials laid out on the factory floor, ready for construction</p>
+      </div>
+      <div class="photo-item">
+        <div class="photo-icon">🔩</div>
+        <div class="photo-week">Week 2</div>
+        <p>Steel frame fully welded and standing upright — full frame visible</p>
+      </div>
+      <div class="photo-item">
+        <div class="photo-icon">🏠</div>
+        <div class="photo-week">Week 3</div>
+        <p>Exterior panels fitted and painted — home looking complete from outside</p>
+      </div>
+      <div class="photo-item">
+        <div class="photo-icon">📦</div>
+        <div class="photo-week">Week 4</div>
+        <p>Completed home fully packed and secured on the factory floor, ready to ship</p>
+      </div>
+    </div>
+    <div class="highlight-box" style="margin-top:20px;">
+      📸 <strong>Photo tip:</strong> Take photos during daylight, ensure the subject is clearly visible, and avoid blurry shots. If a photo is low quality, take another one. Clients love seeing their home being built — these images make a real difference.
+    </div>
+  </div>
+
+  <!-- SECTION 6: HANDOVER TO ETHAN -->
+  <div class="section">
+    <div class="section-label">Section 6</div>
+    <h2>Handover to Ethan (Australian Operations)</h2>
+    <p style="color:#555; font-size:14px; margin-bottom:20px;">When manufacturing is complete and Template 5 has been sent, David must send a <strong>separate internal handover email</strong> to Ethan at <strong>ethan@neoliving.au</strong> containing the following information:</p>
+    <div class="handover-grid">
+      <div class="handover-item">
+        <span class="hi-icon">👤</span>
+        <div class="hi-text">
+          <h4>Client Name &amp; Email</h4>
+          <p>Full name and email address of the client contact</p>
+        </div>
+      </div>
+      <div class="handover-item">
+        <span class="hi-icon">🏠</span>
+        <div class="hi-text">
+          <h4>Product Type &amp; Specifications</h4>
+          <p>Model name, dimensions, and any relevant product specifications</p>
+        </div>
+      </div>
+      <div class="handover-item">
+        <span class="hi-icon">📅</span>
+        <div class="hi-text">
+          <h4>Actual Completion Date</h4>
+          <p>The date manufacturing was confirmed complete and QC passed</p>
+        </div>
+      </div>
+      <div class="handover-item">
+        <span class="hi-icon">📝</span>
+        <div class="hi-text">
+          <h4>Special Notes &amp; Custom Requests</h4>
+          <p>Any client-specific requests, modifications, or important notes from the build</p>
+        </div>
+      </div>
+      <div class="handover-item">
+        <span class="hi-icon">✅</span>
+        <div class="hi-text">
+          <h4>QC Confirmation</h4>
+          <p>Explicit confirmation that final quality inspection has been completed and passed</p>
+        </div>
+      </div>
+      <div class="handover-item">
+        <span class="hi-icon">🚢</span>
+        <div class="hi-text">
+          <h4>Logistics Note</h4>
+          <p>Note that logistics partner will update ETD/ETA in the CRM once shipping is arranged</p>
+        </div>
+      </div>
+    </div>
+    <div class="highlight-box" style="margin-top:20px; background:#f0fbf5; border-left-color:#2ecc71;">
+      ✅ <strong>Once this handover email is sent, David's responsibilities for that client are complete.</strong> Ethan will manage all further communication from Australia.
+    </div>
+  </div>
+
+  <!-- SECTION 7: RULES & STANDARDS -->
+  <div class="section">
+    <div class="section-label">Section 7</div>
+    <h2>Rules &amp; Standards</h2>
+    <p style="color:#555; font-size:14px; margin-bottom:20px;">These rules apply to all client communication during the manufacturing phase. No exceptions.</p>
+    <ul class="rules-list">
+      <li class="rule-item success">
+        <span class="rule-icon">⏱️</span>
+        <div class="rule-text">
+          <h4>24-Hour Reply Rule</h4>
+          <p>Always reply to client emails within 24 hours of receiving them — even if it's just to acknowledge and say you'll follow up.</p>
+        </div>
+      </li>
+      <li class="rule-item warning">
+        <span class="rule-icon">📩</span>
+        <div class="rule-text">
+          <h4>Escalate to Leo If Unsure</h4>
+          <p>If a client asks something you cannot answer, forward the email to <strong>leo@neoliving.au</strong> immediately. Do not guess or delay.</p>
+        </div>
+      </li>
+      <li class="rule-item danger">
+        <span class="rule-icon">🚫</span>
+        <div class="rule-text">
+          <h4>Never Share Factory Details</h4>
+          <p>Do not share factory names, supplier names, material costs, or any pricing information with clients under any circumstances.</p>
+        </div>
+      </li>
+      <li class="rule-item">
+        <span class="rule-icon">📋</span>
+        <div class="rule-text">
+          <h4>CC Ethan on Final Email</h4>
+          <p>Always CC <strong>ethan@neoliving.au</strong> on the final completion email (Template 5). This initiates the Australian handover.</p>
+        </div>
+      </li>
+      <li class="rule-item success">
+        <span class="rule-icon">🗣️</span>
+        <div class="rule-text">
+          <h4>Professional Tone Always</h4>
+          <p>Keep all communication professional, clear, and reassuring. Clients are making a significant investment — your updates matter.</p>
+        </div>
+      </li>
+      <li class="rule-item">
+        <span class="rule-icon">📸</span>
+        <div class="rule-text">
+          <h4>Photos Required Every Update</h4>
+          <p>Every weekly update email must include 2–3 photos. Do not send an update without photos. If photos aren't ready, delay the email briefly to get them.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="doc-footer">
+  <strong>Neo Living Australia</strong> — Internal Standard Operating Procedure<br>
+  David Client Communication SOP v1.0 — Manufacturing Phase — March 2026<br>
+  Questions? Contact <strong>leo@neoliving.au</strong>
+</div>
+
+</body>
+</html>
